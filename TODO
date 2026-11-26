@@ -1,0 +1,7 @@
+Add support for variables
+Make status bar better
+Add cursor that can edit from anywhere in the program
+Handle invalid expressions better
+Add README with usage, notes (and screenshots?)
+Polish design
+Add unit tests
