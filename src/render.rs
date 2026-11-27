@@ -6,9 +6,9 @@ use ratatui::{
     widgets::{Block, BorderType, Borders, Padding, Paragraph},
 };
 
-pub fn render(frame: &mut ratatui::Frame, input_text: &str, result_text: &str, status_text: &str) {
+pub fn render(frame: &mut ratatui::Frame, input_text: &str, result_text: &str) {
     let vertical_layout = Layout::vertical([Fill(1), Length(3)]);
-    let [center_area, status_area] = vertical_layout.areas(frame.area());
+    let [center_area, footer_area] = vertical_layout.areas(frame.area());
 
     let center_layout = Layout::horizontal([Fill(1), Fill(1)]);
     let [input_area, result_area] = center_layout.areas(center_area);
@@ -35,7 +35,7 @@ pub fn render(frame: &mut ratatui::Frame, input_text: &str, result_text: &str, s
 
     // Status line
     frame.render_widget(
-        Paragraph::new(status_text).block(Block::default()),
-        status_area,
+        Paragraph::new("status_text").block(Block::default().padding(Padding::uniform(1))),
+        footer_area,
     );
 }

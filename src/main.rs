@@ -12,11 +12,10 @@ enum Action {
 fn main() -> std::io::Result<()> {
     let mut input = String::new();
     let mut result = String::new();
-    let status = "Enter an equation!";
 
     ratatui::run(|terminal| {
         loop {
-            terminal.draw(|frame| render(frame, &input, &result, status))?;
+            terminal.draw(|frame| render(frame, &input, &result))?;
             match handle_keypress() {
                 Action::Add(c) => input.push(c),
                 Action::Delete => {
@@ -28,7 +27,13 @@ fn main() -> std::io::Result<()> {
 
             result = meval::eval_str(&input)
                 .map(|value| value.to_string())
-                .unwrap_or_else(|error| error.to_string());
+                .unwrap_or_else(|error| match error {
+                    meval::Error::ParseError(_) => "Error: Invalid formula (check if any expressions are incomplete)".to_string(),
+					meval::Error::UnknownVariable(_) => "Error: Unknown variable (variable support coming soon)".to_string(),
+					_ => {
+                        "".to_string()
+                    }
+                });
         }
     })
 }
