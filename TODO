@@ -1,6 +1,8 @@
 Add support for variables
-Make status bar better
-Add cursor that can edit from anywhere in the program
+Add cursor that can edit from anywhere in the expression
 Add README with usage, notes (and screenshots?)
 Polish design
 Add unit tests
+Add more (discriptive) commments
+Add bases other than 10
+Add a keybind to turn the input into the result

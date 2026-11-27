@@ -1,4 +1,4 @@
-use crossterm::event::{self, Event, KeyCode, KeyEventKind};
+use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 
 mod render;
 use render::render;
@@ -8,6 +8,7 @@ enum Action {
     Delete,
     Add(char),
     Exit,
+	Random,
 }
 fn main() -> std::io::Result<()> {
     let mut input = String::new();
@@ -23,16 +24,24 @@ fn main() -> std::io::Result<()> {
                 }
                 Action::Continue => (),
                 Action::Exit => break Ok(()),
+				Action::Random => input.push_str(&format!("{}", rand::random::<f64>() % 1.0))
             }
 
             result = meval::eval_str(&input)
                 .map(|value| value.to_string())
                 .unwrap_or_else(|error| match error {
-                    meval::Error::ParseError(_) => "Error: Invalid formula (check if any expressions are incomplete)".to_string(),
-					meval::Error::UnknownVariable(_) => "Error: Unknown variable (variable support coming soon)".to_string(),
-					_ => {
-                        "".to_string()
+                    meval::Error::ParseError(_) => {
+                        if input.is_empty() {
+                            "".to_string()
+                        } else {
+                            "Invalid formula"
+                                .to_string()
+                        }
                     }
+                    meval::Error::UnknownVariable(_) => {
+                        "Unknown variable".to_string()
+                    }
+                    _ => "".to_string(),
                 });
         }
     })
@@ -43,9 +52,15 @@ fn handle_keypress() -> Action {
         && key.kind == KeyEventKind::Press
     {
         return match key.code {
+			KeyCode::Esc => Action::Exit,
+            KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                Action::Exit
+            }
+			KeyCode::Char('®') => {
+                Action::Random
+            }
             KeyCode::Char(c) => Action::Add(c),
             KeyCode::Backspace => Action::Delete,
-            KeyCode::Esc => Action::Exit,
             _ => Action::Continue,
         };
     }
